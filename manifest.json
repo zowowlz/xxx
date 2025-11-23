@@ -1,0 +1,23 @@
+{
+  "name": "ShadowNet Global",
+  "short_name": "ShadowNet",
+  "description": "Decentralized Secure P2P Messenger",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0a0a",
+  "theme_color": "#00ff41",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgdmlld0JveD0iMCAwIDE5MiAxOTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxOTIiIGhlaWdodD0iMTkyIiBmaWxsPSIjMDBmZjQxIi8+CjxwYXRoIGQ9Ik05NiA0MEwxMjAgODBMMTM2IDcyTDk2IDI0TDU2IDcyTDcyIDgwTDk2IDQwWiIgZmlsbD0iIzBhMGEwYSIvPgo8cGF0aCBkPSJNNzIgMTIwTDk2IDE2OEwxMjAgMTIwTDEzNiAxMjhMOTYgMTY4TDU2IDEyOEw3MiAxMjBaIiBmaWxsPSIjMGEwYTBhIi8+Cjwvc3ZnPgo=",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgdmlld0JveD0iMCAwIDUxMiA1MTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiBmaWxsPSIjMDBmZjQxIi8+CjxwYXRoIGQ9Ik0yNTYgMTEwTDMxNiAyMDBMMzUyIDE4MEwyNTYgNjRMMTYwIDE4MEwxOTYgMjAwTDI1NiAxMTBaIiBmaWxsPSIjMGEwYTBhIi8+CjxwYXRoIGQ9Ik0xOTYgMzIwTDI1NiA0MjBMMzE2IDMyMEwzNTIgMzQwTDI1NiA0MTZMMTYwIDM0MEwxOTYgMzIwWiIgZmlsbD0iIzBhMGEwYSIvPgo8L3N2Zz4K",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
+  ],
+  "categories": ["social", "communication", "security"]
+}
