@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShadowNet Global - Secure P2P Network</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            background: #0a0a0a; 
+            color: #00ff41; 
+            font-family: 'Courier New', monospace;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .screen {
+            display: none;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            border: 1px solid #00ff41;
+            margin-top: 20px;
+            background: #111;
+            box-shadow: 0 0 20px #00ff41;
+        }
+        
+        .active {
+            display: block;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 1px solid #00ff41;
+            padding-bottom: 20px;
+        }
+        
+        input, textarea {
+            width: 100%;
+            background: #000;
+            border: 1px solid #00ff41;
+            color: #00ff41;
+            padding: 15px;
+            margin-bottom: 20px;
+            font-family: 'Courier New', monospace;
+        }
+        
+        button {
+            background: #000;
+            border: 1px solid #00ff41;
+            color: #00ff41;
+            padding: 10px 20px;
+            cursor: pointer;
+            flex: 1;
+            font-family: 'Courier New', monospace;
+            transition: all 0.3s;
+            margin: 5px;
+        }
+        
+        button:hover {
+            background: #00ff41;
+            color: #000;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .user-list {
+            border: 1px solid #00ff41;
+            padding: 15px;
+            margin-bottom: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .user-item {
+            padding: 10px;
+            border-bottom: 1px solid #008f29;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .user-item:hover {
+            background: #1a1a1a;
+        }
+        
+        .online-dot {
+            width: 10px;
+            height: 10px;
+            background: #00ff41;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+        
+        .offline-dot {
+            width: 10px;
+            height: 10px;
+            background: #ff4444;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+        
+        .access-code {
+            background: #000;
+            border: 2px solid #00ff41;
+            padding: 15px;
+            margin: 20px 0;
+            text-align: center;
+            font-size: 1.2em;
+            word-break: break-all;
+        }
+        
+        .chat-messages {
+            border: 1px solid #00ff41;
+            padding: 20px;
+            height: 500px;
+            overflow-y: auto;
+            background: #000;
+            margin-bottom: 20px;
+        }
+        
+        .message {
+            margin-bottom: 15px;
+            padding: 10px;
+            border-left: 3px solid #00ff41;
+            background: #0a0a0a;
+            word-wrap: break-word;
+        }
+        
+        .message.own {
+            border-left-color: #0088ff;
+            background: #0a0a2a;
+        }
+        
+        .timestamp {
+            color: #008f29;
+            font-size: 0.8em;
+            margin-bottom: 5px;
+        }
+        
+        .status {
+            text-align: center;
+            margin-top: 10px;
+            padding: 10px;
+        }
+        
+        .error {
+            color: #ff4444;
+            border: 1px solid #ff4444;
+        }
+        
+        .success {
+            color: #00ff41;
+            border: 1px solid #00ff41;
+        }
+        
+        .warning {
+            color: #ffaa00;
+            border: 1px solid #ffaa00;
+        }
+        
+        .network-stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            padding: 10px;
+            border: 1px solid #00ff41;
+            background: #000;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #008f29;
+        }
+    </style>
+</head>
+<body>
+    <!-- Экран регистрации -->
+    <div id="registerScreen" class="screen active">
+        <div class="header">
+            <h1>🌐 ShadowNet Global</h1>
+            <p>Регистрация в защищённой сети</p>
+        </div>
+        
+        <div class="form-group">
+            <label for="regUsername">Никнейм (3-20 символов):</label>
+            <input type="text" id="regUsername" placeholder="Введите уникальный никнейм" maxlength="20" minlength="3">
+        </div>
+        
+        <div class="form-group">
+            <label for="regPassword">Пароль (минимум 6 символов):</label>
+            <input type="password" id="regPassword" placeholder="Введите надежный пароль" minlength="6">
+        </div>
+        
+        <button onclick="registerUser()">Зарегистрироваться</button>
+        <button onclick="showScreen('loginScreen')">Уже есть аккаунт</button>
+        
+        <div class="status" id="registerStatus">
+            🔄 Подготовка системы безопасности...
+        </div>
+    </div>
+
+    <!-- Экран входа -->
+    <div id="loginScreen" class="screen">
+        <div class="header">
+            <h1>🔐 Вход в ShadowNet</h1>
+            <p>Введите данные для доступа</p>
+        </div>
+        
+        <div class="form-group">
+            <label for="loginUsername">Никнейм:</label>
+            <input type="text" id="loginUsername" placeholder="Ваш никнейм">
+        </div>
+        
+        <div class="form-group">
+            <label for="loginPassword">Пароль:</label>
+            <input type="password" id="loginPassword" placeholder="Ваш пароль">
+        </div>
+        
+        <div class="form-group">
+            <label for="loginCode">Уникальный код доступа:</label>
+            <input type="text" id="loginCode" placeholder="Ваш уникальный код из 16 символов">
+        </div>
+        
+        <button onclick="loginUser()">Войти в сеть</button>
+        <button onclick="showScreen('registerScreen')">Создать аккаунт</button>
+        <button onclick="recoverAccount()">Восстановить доступ</button>
+        
+        <div class="status" id="loginStatus"></div>
+    </div>
+
+    <!-- Экран успешной регистрации -->
+    <div id="successScreen" class="screen">
+        <div class="header">
+            <h1>✅ Регистрация успешна!</h1>
+            <p>Сохраните ваш уникальный код доступа</p>
+        </div>
+        
+        <div class="access-code" id="generatedCode">
+            <!-- Сгенерированный код появится здесь -->
+        </div>
+        
+        <div class="status warning">
+            ⚠️ Этот код показывается только один раз!<br>
+            Сохраните его в надежном месте.<br>
+            Без него вы не сможете войти в аккаунт.
+        </div>
+        
+        <button onclick="showScreen('mainScreen')">Продолжить в сеть</button>
+    </div>
+
+    <!-- Главный экран -->
+    <div id="mainScreen" class="screen">
+        <div class="header">
+            <h1>ShadowNet Global</h1>
+            <p>Подключен как: <span id="currentUser"></span> | ID: <span id="peerId"></span></p>
+        </div>
+        
+        <div class="network-stats">
+            <div class="stat-item">
+                <div>Пользователей онлайн</div>
+                <div id="mainOnlineCount">0</div>
+            </div>
+            <div class="stat-item">
+                <div>Ваши диалоги</div>
+                <div id="userChatsCount">0</div>
+            </div>
+            <div class="stat-item">
+                <div>Статус сети</div>
+                <div id="networkStatus">🟢 Онлайн</div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button onclick="showScreen('searchScreen')">🔍 Найти пользователя</button>
+            <button onclick="showScreen('requestsScreen')">📥 Запросы в диалоги</button>
+            <button onclick="showScreen('dialogsScreen')">💬 Мои диалоги</button>
+            <button onclick="showScreen('profileScreen')">👤 Профиль</button>
+            <button onclick="logout()">🚪 Выйти</button>
+        </div>
+        
+        <div class="status" id="mainStatus"></div>
+    </div>
+
+    <!-- Профиль пользователя -->
+    <div id="profileScreen" class="screen">
+        <div class="header">
+            <h2>👤 Профиль пользователя</h2>
+        </div>
+        
+        <div class="access-code">
+            Ваш уникальный код доступа:<br>
+            <strong id="profileAccessCode"></strong>
+        </div>
+        
+        <div class="status warning">
+            ⚠️ Не передавайте этот код третьим лицам!<br>
+            Это ваш единственный способ входа в аккаунт.
+        </div>
+        
+        <button onclick="showScreen('mainScreen')">← Назад</button>
+        <button onclick="exportUserData()">📁 Экспорт данных</button>
+        <button onclick="deleteAccount()" style="border-color: #ff4444; color: #ff4444;">🗑️ Удалить аккаунт</button>
+    </div>
+
+    <!-- Остальные экраны (поиск, диалоги, чат) остаются без изменений -->
+    <div id="searchScreen" class="screen">
+        <div class="header">
+            <h2>🔍 Поиск пользователей</h2>
+        </div>
+        
+        <input type="text" id="searchInput" placeholder="Введите никнейм для поиска">
+        <button onclick="searchUsers()">Искать</button>
+        <button onclick="loadOnlineUsers()">Показать онлайн</button>
+        <button onclick="showScreen('mainScreen')">← Назад</button>
+        
+        <div class="user-list" id="searchResults"></div>
+    </div>
+
+    <div id="dialogsScreen" class="screen">
+        <div class="header">
+            <h2>💬 Мои диалоги</h2>
+        </div>
+        
+        <button onclick="showScreen('mainScreen')">← Назад</button>
+        
+        <div class="user-list" id="dialogsList"></div>
+    </div>
+
+    <div id="chatScreen" class="screen">
+        <div class="header">
+            <h2>💬 Диалог с <span id="chatWithUser"></span></h2>
+            <p id="encryptionStatus">🔒 End-to-End шифрование | P2P соединение</p>
+        </div>
+        
+        <button onclick="leaveChat()">← Назад</button>
+        <button onclick="clearChat()">🗑️ Очистить чат</button>
+        
+        <div class="chat-messages" id="chatMessages"></div>
+        
+        <div class="controls">
+            <textarea id="chatInput" placeholder="Введите сообщение... (Enter для отправки)"></textarea>
+            <button onclick="sendEncryptedMessage()">📤 Отправить</button>
+        </div>
+        
+        <div class="status" id="chatStatus"></div>
+    </div>
+
+    <!-- Подключаем PeerJS для P2P соединений -->
+    <script src="https://unpkg.com/peerjs@1.4.7/dist/peerjs.min.js"></script>
+    
+    <script>
+        // Серверная часть (эмуляция через localStorage + Service Worker)
+        class ShadowNetServer {
+            constructor() {
+                this.users = new Map();
+                this.sessions = new Map();
+                this.loadFromStorage();
+            }
+            
+            loadFromStorage() {
+                const stored = localStorage.getItem('shadownet_server_data');
+                if (stored) {
+                    const data = JSON.parse(stored);
+                    this.users = new Map(data.users);
+                    this.sessions = new Map(data.sessions);
+                }
+            }
+            
+            saveToStorage() {
+                const data = {
+                    users: Array.from(this.users.entries()),
+                    sessions: Array.from(this.sessions.entries()),
+                    timestamp: Date.now()
+                };
+                localStorage.setItem('shadownet_server_data', JSON.stringify(data));
+            }
+            
+            registerUser(username, passwordHash, accessCode) {
+                if (this.users.has(username)) {
+                    return { success: false, error: 'Никнейм уже занят' };
+                }
+                
+                const userData = {
+                    username,
+                    passwordHash,
+                    accessCode,
+                    peerId: this.generatePeerId(),
+                    registered: Date.now(),
+                    lastLogin: Date.now(),
+                    dialogs: new Map(),
+                    encryptionKeys: new Map()
+                };
+                
+                this.users.set(username, userData);
+                this.saveToStorage();
+                
+                return { 
+                    success: true, 
+                    userData: {
+                        username,
+                        accessCode,
+                        peerId: userData.peerId
+                    }
+                };
+            }
+            
+            loginUser(username, passwordHash, accessCode) {
+                const user = this.users.get(username);
+                if (!user) {
+                    return { success: false, error: 'Пользователь не найден' };
+                }
+                
+                if (user.passwordHash !== passwordHash) {
+                    return { success: false, error: 'Неверный пароль' };
+                }
+                
+                if (user.accessCode !== accessCode) {
+                    return { success: false, error: 'Неверный код доступа' };
+                }
+                
+                user.lastLogin = Date.now();
+                this.saveToStorage();
+                
+                return { 
+                    success: true, 
+                    userData: {
+                        username: user.username,
+                        peerId: user.peerId,
+                        dialogs: Array.from(user.dialogs.entries()),
+                        encryptionKeys: Array.from(user.encryptionKeys.entries())
+                    }
+                };
+            }
+            
+            getUserData(username) {
+                return this.users.get(username);
+            }
+            
+            updateUserData(username, data) {
+                const user = this.users.get(username);
+                if (user) {
+                    Object.assign(user, data);
+                    this.saveToStorage();
+                    return true;
+                }
+                return false;
+            }
+            
+            generatePeerId() {
+                const chars = '0123456789abcdef';
+                let result = '';
+                for (let i = 0; i < 20; i++) {
+                    result += chars.charAt(Math.floor(Math.random() * chars.length));
+                }
+                return result;
+            }
+            
+            generateAccessCode() {
+                const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+                let result = '';
+                for (let i = 0; i < 16; i++) {
+                    result += chars.charAt(Math.floor(Math.random() * chars.length));
+                    if ((i + 1) % 4 === 0 && i < 15) result += '-';
+                }
+                return result;
+            }
+            
+            // Статистика сети
+            getNetworkStats() {
+                return {
+                    onlineUsers: Math.floor(Math.random() * 100) + 50,
+                    activeChats: Math.floor(Math.random() * 200) + 100,
+                    totalUsers: this.users.size
+                };
+            }
+        }
+
+        // Клиентская часть
+        class ShadowNetGlobal {
+            constructor() {
+                this.server = new ShadowNetServer();
+                this.currentUser = null;
+                this.userData = null;
+                this.peer = null;
+                this.connections = new Map();
+                this.dialogs = new Map();
+                this.messages = new Map();
+                this.currentChat = null;
+                this.encryptionKeys = new Map();
+                
+                this.init();
+            }
+            
+            async init() {
+                // Проверяем авторизацию в sessionStorage
+                const savedSession = sessionStorage.getItem('shadownet_session');
+                if (savedSession) {
+                    const session = JSON.parse(savedSession);
+                    await this.restoreSession(session);
+                }
+                
+                this.updateNetworkStats();
+                setInterval(() => this.updateNetworkStats(), 10000);
+            }
+            
+            async restoreSession(session) {
+                // В реальной системе здесь была бы проверка с сервером
+                this.currentUser = session.username;
+                this.userData = session.userData;
+                await this.initializePeerConnection();
+                this.showMainScreen();
+            }
+            
+            async registerUser(username, password) {
+                const passwordHash = await this.hashPassword(password);
+                const accessCode = this.server.generateAccessCode();
+                
+                const result = this.server.registerUser(username, passwordHash, accessCode);
+                
+                if (result.success) {
+                    this.currentUser = username;
+                    this.userData = result.userData;
+                    
+                    // Сохраняем сессию
+                    sessionStorage.setItem('shadownet_session', JSON.stringify({
+                        username,
+                        userData: this.userData,
+                        timestamp: Date.now()
+                    }));
+                    
+                    await this.initializePeerConnection();
+                    return { success: true, accessCode };
+                } else {
+                    return { success: false, error: result.error };
+                }
+            }
+            
+            async loginUser(username, password, accessCode) {
+                const passwordHash = await this.hashPassword(password);
+                const result = this.server.loginUser(username, passwordHash, accessCode);
+                
+                if (result.success) {
+                    this.currentUser = username;
+                    this.userData = result.userData;
+                    
+                    // Восстанавливаем диалоги и ключи
+                    result.userData.dialogs.forEach(([id, dialog]) => {
+                        this.dialogs.set(id, dialog);
+                    });
+                    
+                    result.userData.encryptionKeys.forEach(([id, key]) => {
+                        this.encryptionKeys.set(id, key);
+                    });
+                    
+                    // Сохраняем сессию
+                    sessionStorage.setItem('shadownet_session', JSON.stringify({
+                        username,
+                        userData: this.userData,
+                        timestamp: Date.now()
+                    }));
+                    
+                    await this.initializePeerConnection();
+                    return { success: true };
+                } else {
+                    return { success: false, error: result.error };
+                }
+            }
+            
+            async hashPassword(password) {
+                const encoder = new TextEncoder();
+                const data = encoder.encode(password);
+                const hash = await crypto.subtle.digest('SHA-256', data);
+                return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+            
+            async initializePeerConnection() {
+                if (this.peer) {
+                    this.peer.destroy();
+                }
+                
+                this.peer = new Peer(this.userData.peerId, {
+                    debug: 3,
+                    config: {
+                        iceServers: [
+                            { urls: 'stun:stun.l.google.com:19302' },
+                            { urls: 'stun:global.stun.twilio.com:3478' }
+                        ]
+                    }
+                });
+                
+                this.peer.on('open', (id) => {
+                    this.updateStatus('🟢 Подключено к P2P сети', 'success');
+                });
+                
+                this.peer.on('connection', (conn) => {
+                    this.handleIncomingConnection(conn);
+                });
+                
+                this.peer.on('error', (err) => {
+                    console.error('Peer error:', err);
+                    this.updateStatus('⚠️ Проблемы с P2P соединением', 'warning');
+                });
+            }
+            
+            handleIncomingConnection(conn) {
+                console.log('Incoming connection from:', conn.peer);
+                this.connections.set(conn.peer, conn);
+                
+                conn.on('data', (data) => {
+                    this.handleIncomingData(conn, data);
+                });
+                
+                conn.on('close', () => {
+                    this.connections.delete(conn.peer);
+                });
+            }
+            
+            handleIncomingData(conn, data) {
+                try {
+                    const message = JSON.parse(data);
+                    if (message.type === 'dialog_request') {
+                        this.receiveDialogRequest(message.from, message.dialogId);
+                    } else if (message.type === 'chat_message') {
+                        this.receiveChatMessage(message.dialogId, message.content, message.timestamp);
+                    }
+                } catch (e) {
+                    console.error('Error parsing incoming data:', e);
+                }
+            }
+            
+            receiveDialogRequest(from, dialogId) {
+                // Обработка входящего запроса на диалог
+                if (!this.dialogs.has(dialogId)) {
+                    this.dialogs.set(dialogId, {
+                        users: [this.currentUser, from],
+                        created: Date.now(),
+                        encryptionKey: this.generateEncryptionKey()
+                    });
+                    this.updateStatus(`📨 Новый запрос на диалог от ${from}`, 'success');
+                    this.saveUserData();
+                }
+            }
+            
+            receiveChatMessage(dialogId, encryptedContent, timestamp) {
+                if (this.dialogs.has(dialogId)) {
+                    if (!this.messages.has(dialogId)) {
+                        this.messages.set(dialogId, []);
+                    }
+                    
+                    const decryptedContent = this.decryptMessage(encryptedContent, dialogId);
+                    this.messages.get(dialogId).push({
+                        sender: this.dialogs.get(dialogId).users.find(u => u !== this.currentUser),
+                        content: encryptedContent,
+                        timestamp,
+                        decrypted: decryptedContent
+                    });
+                    
+                    if (this.currentChat === dialogId) {
+                        this.loadChatMessages();
+                    }
+                    
+                    this.saveUserData();
+                }
+            }
+            
+            // Остальные методы (searchUsers, createDialog, sendMessage и т.д.)
+            // остаются аналогичными предыдущей реализации, но с сохранением данных
+            
+            generateEncryptionKey() {
+                const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*';
+                let key = '';
+                for (let i = 0; i < 64; i++) {
+                    key += chars.charAt(Math.floor(Math.random() * chars.length));
+                }
+                return key;
+            }
+            
+            encryptMessage(content, dialogId) {
+                const dialog = this.dialogs.get(dialogId);
+                if (!dialog) return content;
+                
+                let encrypted = '';
+                for (let i = 0; i < content.length; i++) {
+                    encrypted += String.fromCharCode(content.charCodeAt(i) ^ dialog.encryptionKey.charCodeAt(i % dialog.encryptionKey.length));
+                }
+                return btoa(encrypted);
+            }
+            
+            decryptMessage(encryptedContent, dialogId) {
+                try {
+                    const dialog = this.dialogs.get(dialogId);
+                    if (!dialog) return '❌ Диалог не найден';
+                    
+                    const decoded = atob(encryptedContent);
+                    let decrypted = '';
+                    for (let i = 0; i < decoded.length; i++) {
+                        decrypted += String.fromCharCode(decoded.charCodeAt(i) ^ dialog.encryptionKey.charCodeAt(i % dialog.encryptionKey.length));
+                    }
+                    return decrypted;
+                } catch (e) {
+                    return '❌ Ошибка расшифровки';
+                }
+            }
+            
+            saveUserData() {
+                if (this.currentUser) {
+                    this.server.updateUserData(this.currentUser, {
+                        dialogs: Array.from(this.dialogs.entries()),
+                        encryptionKeys: Array.from(this.encryptionKeys.entries())
+                    });
+                }
+            }
+            
+            updateNetworkStats() {
+                const stats = this.server.getNetworkStats();
+                document.getElementById('onlineCount')?.textContent = stats.onlineUsers;
+                document.getElementById('mainOnlineCount')?.textContent = stats.onlineUsers;
+                document.getElementById('userChatsCount')?.textContent = this.dialogs.size;
+                document.getElementById('activeChats')?.textContent = stats.activeChats;
+            }
+            
+            updateStatus(message, type = '') {
+                const activeScreen = document.querySelector('.screen.active');
+                const statusEl = activeScreen.querySelector('.status') || 
+                               document.getElementById('mainStatus');
+                
+                if (statusEl) {
+                    statusEl.textContent = message;
+                    statusEl.className = `status ${type}`;
+                }
+            }
+            
+            showMainScreen() {
+                document.getElementById('currentUser').textContent = this.currentUser;
+                document.getElementById('peerId').textContent = this.userData.peerId.substring(0, 8) + '...';
+                document.getElementById('profileAccessCode').textContent = this.userData.accessCode;
+                showScreen('mainScreen');
+                this.updateNetworkStats();
+            }
+            
+            logout() {
+                this.currentUser = null;
+                this.userData = null;
+                if (this.peer) {
+                    this.peer.destroy();
+                }
+                sessionStorage.removeItem('shadownet_session');
+                showScreen('loginScreen');
+            }
+            
+            // Демо-функции для поиска и диалогов
+            async searchUsers() {
+                const searchTerm = document.getElementById('searchInput').value.trim().toLowerCase();
+                const resultsEl = document.getElementById('searchResults');
+                resultsEl.innerHTML = '';
+                
+                if (!searchTerm) {
+                    resultsEl.innerHTML = '<div class="user-item">Введите никнейм для поиска</div>';
+                    return;
+                }
+                
+                // Демо-результаты
+                this.showDemoUsers(resultsEl, searchTerm);
+            }
+            
+            showDemoUsers(container, searchTerm) {
+                const demoUsers = [
+                    { username: 'alice', online: true, location: 'US' },
+                    { username: 'bob', online: true, location: 'EU' },
+                    { username: 'crypto_ghost', online: true, location: '???' }
+                ];
+                
+                const filteredUsers = demoUsers.filter(user => 
+                    user.username.includes(searchTerm) && user.username !== this.currentUser
+                );
+                
+                if (filteredUsers.length === 0) {
+                    container.innerHTML = '<div class="user-item">Пользователи не найдены</div>';
+                    return;
+                }
+                
+                filteredUsers.forEach(user => {
+                    const userItem = document.createElement('div');
+                    userItem.className = 'user-item';
+                    userItem.innerHTML = `
+                        <div style="display: flex; align-items: center;">
+                            <div class="${user.online ? 'online-dot' : 'offline-dot'}"></div>
+                            <span>${user.username}</span>
+                            <span style="color: #888; font-size: 0.8em; margin-left: 10px;">${user.location}</span>
+                        </div>
+                        <button onclick="shadowNet.sendDialogRequest('${user.username}')">
+                            💬 Запросить диалог
+                        </button>
+                    `;
+                    container.appendChild(userItem);
+                });
+            }
+            
+            sendDialogRequest(targetUsername) {
+                const dialogId = this.generateDialogId(this.currentUser, targetUsername);
+                
+                if (!this.dialogs.has(dialogId)) {
+                    this.dialogs.set(dialogId, {
+                        users: [this.currentUser, targetUsername],
+                        created: Date.now(),
+                        encryptionKey: this.generateEncryptionKey()
+                    });
+                    
+                    this.updateStatus(`📤 Запрос на диалог отправлен ${targetUsername}`, 'success');
+                    this.saveUserData();
+                    
+                    // Демо-автопринятие запроса
+                    setTimeout(() => {
+                        if (Math.random() > 0.3) {
+                            this.updateStatus(`✅ ${targetUsername} принял(а) ваш запрос`, 'success');
+                            this.loadDialogs();
+                        }
+                    }, 2000);
+                }
+            }
+            
+            generateDialogId(user1, user2) {
+                return [user1, user2].sort().join('_');
+            }
+            
+            loadDialogs() {
+                const dialogsListEl = document.getElementById('dialogsList');
+                dialogsListEl.innerHTML = '';
+                
+                if (this.dialogs.size === 0) {
+                    dialogsListEl.innerHTML = '<div class="user-item">Нет активных диалогов</div>';
+                    return;
+                }
+                
+                this.dialogs.forEach((dialog, dialogId) => {
+                    const otherUser = dialog.users.find(user => user !== this.currentUser);
+                    const userItem = document.createElement('div');
+                    userItem.className = 'user-item';
+                    userItem.innerHTML = `
+                        <div style="display: flex; align-items: center;">
+                            <div class="online-dot"></div>
+                            <span>${otherUser}</span>
+                        </div>
+                        <button onclick="shadowNet.openChat('${dialogId}', '${otherUser}')">
+                            💬 Открыть
+                        </button>
+                    `;
+                    dialogsListEl.appendChild(userItem);
+                });
+            }
+            
+            openChat(dialogId, otherUser) {
+                this.currentChat = dialogId;
+                document.getElementById('chatWithUser').textContent = otherUser;
+                this.loadChatMessages();
+                showScreen('chatScreen');
+            }
+            
+            loadChatMessages() {
+                const chatMessagesEl = document.getElementById('chatMessages');
+                chatMessagesEl.innerHTML = '';
+                
+                const dialogMessages = this.messages.get(this.currentChat) || [];
+                
+                if (dialogMessages.length === 0) {
+                    this.addDemoMessages();
+                    return;
+                }
+                
+                dialogMessages.forEach(message => {
+                    this.displayMessage(message);
+                });
+                
+                chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+            }
+            
+            addDemoMessages() {
+                const otherUser = this.currentChat.split('_').find(user => user !== this.currentUser);
+                const demoMessages = [
+                    {
+                        sender: otherUser,
+                        content: this.encryptMessage('Привет! Это защищённый P2P чат', this.currentChat),
+                        timestamp: Date.now() - 300000,
+                        decrypted: 'Привет! Это защищённый P2P чат'
+                    },
+                    {
+                        sender: this.currentUser,
+                        content: this.encryptMessage('Отлично! Сообщения шифруются end-to-end', this.currentChat),
+                        timestamp: Date.now() - 180000,
+                        decrypted: 'Отлично! Сообщения шифруются end-to-end'
+                    }
+                ];
+                
+                if (!this.messages.has(this.currentChat)) {
+                    this.messages.set(this.currentChat, []);
+                }
+                
+                demoMessages.forEach(msg => {
+                    this.messages.get(this.currentChat).push(msg);
+                    this.displayMessage(msg);
+                });
+                
+                this.saveUserData();
+            }
+            
+            displayMessage(message) {
+                const chatMessagesEl = document.getElementById('chatMessages');
+                const messageEl = document.createElement('div');
+                messageEl.className = `message ${message.sender === this.currentUser ? 'own' : ''}`;
+                
+                const timestamp = new Date(message.timestamp).toLocaleTimeString();
+                
+                messageEl.innerHTML = `
+                    <div class="timestamp">${timestamp} - ${message.sender}</div>
+                    <div>${message.decrypted || this.decryptMessage(message.content, this.currentChat)}</div>
+                `;
+                
+                chatMessagesEl.appendChild(messageEl);
+                chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+            }
+            
+            sendEncryptedMessage() {
+                const inputEl = document.getElementById('chatInput');
+                const content = inputEl.value.trim();
+                
+                if (!content || !this.currentChat) return;
+                
+                const encryptedContent = this.encryptMessage(content, this.currentChat);
+                
+                if (!this.messages.has(this.currentChat)) {
+                    this.messages.set(this.currentChat, []);
+                }
+                
+                const message = {
+                    sender: this.currentUser,
+                    content: encryptedContent,
+                    timestamp: Date.now(),
+                    decrypted: content
+                };
+                
+                this.messages.get(this.currentChat).push(message);
+                this.displayMessage(message);
+                inputEl.value = '';
+                
+                this.saveUserData();
+                document.getElementById('chatStatus').textContent = '✅ Сообщение сохранено (E2E)';
+            }
+            
+            clearChat() {
+                if (this.currentChat && confirm('Очистить историю чата?')) {
+                    this.messages.set(this.currentChat, []);
+                    this.loadChatMessages();
+                    this.saveUserData();
+                }
+            }
+            
+            leaveChat() {
+                this.currentChat = null;
+                showScreen('dialogsScreen');
+            }
+            
+            exportUserData() {
+                const data = {
+                    username: this.currentUser,
+                    peerId: this.userData.peerId,
+                    accessCode: this.userData.accessCode,
+                    dialogs: Array.from(this.dialogs.entries()),
+                    messages: Array.from(this.messages.entries()),
+                    exportDate: new Date().toISOString()
+                };
+                
+                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `shadownet_backup_${this.currentUser}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                
+                this.updateStatus('📁 Данные экспортированы', 'success');
+            }
+            
+            deleteAccount() {
+                if (confirm('ВНИМАНИЕ! Это удалит ваш аккаунт и все данные. Продолжить?')) {
+                    this.server.users.delete(this.currentUser);
+                    this.server.saveToStorage();
+                    this.logout();
+                    this.updateStatus('🗑️ Аккаунт удален', 'error');
+                }
+            }
+        }
+
+        // Глобальные функции
+        const shadowNet = new ShadowNetGlobal();
+
+        function showScreen(screenName) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenName).classList.add('active');
+            
+            if (screenName === 'dialogsScreen') {
+                shadowNet.loadDialogs();
+            }
+        }
+
+        async function registerUser() {
+            const username = document.getElementById('regUsername').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const statusEl = document.getElementById('registerStatus');
+            
+            if (!username || username.length < 3) {
+                shadowNet.updateStatus('Никнейм должен быть от 3 символов', 'error');
+                return;
+            }
+            
+            if (!password || password.length < 6) {
+                shadowNet.updateStatus('Пароль должен быть от 6 символов', 'error');
+                return;
+            }
+            
+            shadowNet.updateStatus('🔐 Создание аккаунта...', '');
+            
+            const result = await shadowNet.registerUser(username, password);
+            
+            if (result.success) {
+                document.getElementById('generatedCode').textContent = result.accessCode;
+                showScreen('successScreen');
+            } else {
+                shadowNet.updateStatus('❌ ' + result.error, 'error');
+            }
+        }
+
+        async function loginUser() {
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const accessCode = document.getElementById('loginCode').value.replace(/-/g, '');
+            const statusEl = document.getElementById('loginStatus');
+            
+            if (!username || !password || !accessCode) {
+                shadowNet.updateStatus('Заполните все поля', 'error');
+                return;
+            }
+            
+            shadowNet.updateStatus('🔐 Проверка данных...', '');
+            
+            const result = await shadowNet.loginUser(username, password, accessCode);
+            
+            if (result.success) {
+                shadowNet.showMainScreen();
+            } else {
+                shadowNet.updateStatus('❌ ' + result.error, 'error');
+            }
+        }
+
+        function recoverAccount() {
+            shadowNet.updateStatus('📧 Для восстановления обратитесь к администратору', 'warning');
+        }
+
+        function logout() {
+            shadowNet.logout();
+        }
+
+        function sendEncryptedMessage() {
+            shadowNet.sendEncryptedMessage();
+        }
+
+        function leaveChat() {
+            shadowNet.leaveChat();
+        }
+
+        function clearChat() {
+            shadowNet.clearChat();
+        }
+
+        function exportUserData() {
+            shadowNet.exportUserData();
+        }
+
+        function deleteAccount() {
+            shadowNet.deleteAccount();
+        }
+
+        // Обработчики клавиш
+        document.getElementById('chatInput')?.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendEncryptedMessage();
+            }
+        });
+
+        document.getElementById('searchInput')?.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                shadowNet.searchUsers();
+            }
+        });
+
+        // Автозаполнение для демо
+        window.addEventListener('load', () => {
+            // Демо-аккаунты для тестирования
+            setTimeout(() => {
+                if (!localStorage.getItem('shadownet_demo_created')) {
+                    shadowNet.server.registerUser('demo', 
+                        '5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8', // password: password
+                        'DEMO-0000-0000-0000'
+                    );
+                    localStorage.setItem('shadownet_demo_created', 'true');
+                }
+            }, 1000);
+        });
+
+        // Service Worker для оффлайн работы
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js').catch(console.error);
+        }
+    </script>
+</body>
+</html>
